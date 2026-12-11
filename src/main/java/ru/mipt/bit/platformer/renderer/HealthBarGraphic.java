@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import ru.mipt.bit.platformer.model.Tank;
 
+/** Adapter that draws a health bar over another sprite. */
 public class HealthBarGraphic implements EntityGraphic {
     private static final float BAR_WIDTH = 80f;
     private static final float BAR_HEIGHT = 12f;
@@ -18,6 +19,7 @@ public class HealthBarGraphic implements EntityGraphic {
     private final Tank tank;
     private final HealthBarVisibility visibility;
     private final Texture pixel;
+    private final Color originalColor = new Color();
 
     public HealthBarGraphic(EntityGraphic delegate, GraphicObject graphic, Tank tank,
                             HealthBarVisibility visibility, Texture pixel) {
@@ -30,6 +32,7 @@ public class HealthBarGraphic implements EntityGraphic {
 
     @Override
     public void draw(Batch batch) {
+        float originalPackedColor = batch.getPackedColor();
         delegate.draw(batch);
         if (!visibility.isVisible()) {
             return;
@@ -38,10 +41,14 @@ public class HealthBarGraphic implements EntityGraphic {
         float x = bounds.x + (bounds.width - BAR_WIDTH) / 2f;
         float y = bounds.y + bounds.height + BAR_GAP;
         float fraction = Math.max(0f, Math.min(1f, tank.getHealth() / (float) tank.getMaxHealth()));
-        batch.setColor(BACKGROUND_COLOR);
-        batch.draw(pixel, x, y, BAR_WIDTH, BAR_HEIGHT);
-        batch.setColor(FILL_COLOR);
-        batch.draw(pixel, x, y, BAR_WIDTH * fraction, BAR_HEIGHT);
-        batch.setColor(Color.WHITE);
+        try {
+            batch.setColor(BACKGROUND_COLOR);
+            batch.draw(pixel, x, y, BAR_WIDTH, BAR_HEIGHT);
+            batch.setColor(FILL_COLOR);
+            batch.draw(pixel, x, y, BAR_WIDTH * fraction, BAR_HEIGHT);
+        } finally {
+            Color.abgr8888ToColor(originalColor, originalPackedColor);
+            batch.setColor(originalColor);
+        }
     }
 }

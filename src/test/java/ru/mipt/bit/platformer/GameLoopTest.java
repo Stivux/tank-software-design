@@ -13,13 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class GameLoopTest {
 
     @Test
-    void tickRunsControllersThenRenderThenWorld() {
+    void tickRunsInputThenUpdateThenRender() {
         List<String> order = new ArrayList<String>();
         GameLoop loop = new GameLoop(renderer(order), List.of(controller(order)), List.of(updatable(order)));
 
         loop.tick(0.25f);
 
-        assertEquals(List.of("controller", "render", "updatable"), order);
+        assertEquals(List.of("controller", "updatable", "render"), order);
     }
 
     @Test
