@@ -21,10 +21,10 @@ public final class GameLoop {
         for (Controller controller : controllers) {
             controller.update();
         }
-        renderer.render();
         for (Updatable updatable : updatables) {
             updatable.update(deltaTime);
         }
+        renderer.render();
     }
 
     public void dispose() {
